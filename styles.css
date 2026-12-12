@@ -114,3 +114,73 @@
     grid-template-columns: 1fr;
   }
 }
+/* MAMA'S TRADING - AI ANALYSIS DASHBOARD */
+
+.ai-analysis {
+  margin: 25px 0;
+  padding: 24px;
+  background: #111c2e;
+  border: 1px solid #26354d;
+  border-radius: 14px;
+}
+
+.ai-analysis h2 {
+  color: #00d6a0;
+  margin-bottom: 8px;
+}
+
+.ai-analysis > p {
+  color: #9caec5;
+  margin-bottom: 20px;
+}
+
+.ai-analysis label {
+  display: block;
+  color: #ffffff;
+  margin: 15px 0 8px;
+}
+
+.ai-analysis input,
+.ai-analysis textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  background: #1c2a40;
+  color: white;
+  border: 1px solid #354762;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.ai-analysis textarea {
+  resize: vertical;
+}
+
+.ai-analysis button {
+  margin-top: 15px;
+  padding: 13px 22px;
+  background: #00b894;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#mama-ai-results {
+  margin-top: 22px;
+  padding: 18px;
+  background: #1c2a40;
+  color: white;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+#mama-ai-results h2 {
+  color: #00d6a0;
+  font-size: 26px;
+}
+
+#mama-ai-results small {
+  color: #aab8ca;
+}
