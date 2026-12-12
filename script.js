@@ -1,4 +1,7 @@
-document.getElementById('year').textContent = new Date().getFullYear();
+const yearElement = document.getElementById('year');
+if (yearElement) {
+  yearElement.textContent = new Date().getFullYear();
+}
 const toggle = document.getElementById('menuToggle');
 const nav = document.getElementById('nav');
 toggle.addEventListener('click', () => nav.classList.toggle('open'));
