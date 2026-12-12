@@ -65,6 +65,89 @@ function displayMamaWatchlist() {
     `;
 
     list.appendChild(item);
+    /* MAMA'S TRADING - TECHNICAL ANALYSIS ENGINE */
+
+function calculateEMA(prices, period) {
+  if (prices.length < period) return null;
+
+  const multiplier = 2 / (period + 1);
+  let ema = prices.slice(0, period)
+    .reduce((a, b) => a + b, 0) / period;
+
+  for (let i = period; i < prices.length; i++) {
+    ema = (prices[i] - ema) * multiplier + ema;
+  }
+
+  return ema;
+}
+
+function calculateRSI(prices, period = 14) {
+  if (prices.length <= period) return null;
+
+  let gains = 0;
+  let losses = 0;
+
+  for (let i = 1; i <= period; i++) {
+    const change = prices[i] - prices[i - 1];
+    if (change > 0) gains += change;
+    else losses -= change;
+  }
+
+  let avgGain = gains / period;
+  let avgLoss = losses / period;
+
+  for (let i = period + 1; i < prices.length; i++) {
+    const change = prices[i] - prices[i - 1];
+
+    avgGain = (avgGain * (period - 1) + Math.max(change, 0)) / period;
+    avgLoss = (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
+  }
+
+  if (avgLoss === 0) return 100;
+
+  const rs = avgGain / avgLoss;
+  return 100 - (100 / (1 + rs));
+}
+
+function mamaAnalyzeStock(prices) {
+  if (!Array.isArray(prices) ||
+      prices.some(p => !Number.isFinite(p) || p <= 0) ||
+      prices.length < 50) {
+    return { error: "At least 50 valid closing prices are required." };
+  }
+
+  const rsi = calculateRSI(prices);
+  const ema20 = calculateEMA(prices, 20);
+  const ema50 = calculateEMA(prices, 50);
+
+  const macdLine = calculateEMA(prices, 12) -
+                   calculateEMA(prices, 26);
+
+  const signal = macdLine > 0 ? "BULLISH" : "BEARISH";
+
+  let score = 0;
+
+  if (rsi > 50 && rsi < 70) score++;
+  if (rsi < 30) score++;
+  if (ema20 > ema50) score++;
+  if (macdLine > 0) score++;
+
+  let recommendation = "HOLD";
+
+  if (score >= 3) recommendation = "BUY";
+  if (score <= 1) recommendation = "SELL";
+
+  return {
+    recommendation,
+    rsi: rsi.toFixed(2),
+    ema20: ema20.toFixed(2),
+    ema50: ema50.toFixed(2),
+    macd: macdLine.toFixed(2),
+    macdSignal: signal,
+    indicatorScore: score + "/4",
+    note: "Educational technical indicator analysis, not a price prediction."
+  };
+}
   });
 }
 
