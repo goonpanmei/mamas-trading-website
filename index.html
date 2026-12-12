@@ -137,6 +137,7 @@ $("quick").addEventListener("click",e=>{let b=e.target.closest("[data-sym]");if(
 $("load").addEventListener("click",()=>loadStock($("search").value||current));$("search").addEventListener("keydown",e=>{if(e.key==="Enter")loadStock($("search").value)});$("search").value=current;
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 loadStock(current);
+</script>
   <!-- MAMA'S TRADING AI ANALYSIS -->
 <section class="ai-analysis">
   <h2>🧠 Mama's AI Stock Analysis</h2>
