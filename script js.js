@@ -21,6 +21,49 @@ function addToMamaWatchlist(symbol) {
 
   if (mamaWatchlist.includes(symbol)) {
     alert("Stock already exists in your watchlist.");
+    /* CONNECT MAMA'S AI ANALYSIS DASHBOARD */
+
+function runMamaAIAnalysis() {
+  const symbol = document
+    .getElementById("ai-stock-symbol")
+    .value.trim().toUpperCase();
+
+  const input = document
+    .getElementById("ai-prices")
+    .value;
+
+  const results = document
+    .getElementById("mama-ai-results");
+
+  if (!symbol) {
+    results.textContent = "Please enter a stock symbol.";
+    return;
+  }
+
+  const prices = input
+    .split(/[,\s]+/)
+    .filter(Boolean)
+    .map(Number);
+
+  const analysis = mamaAnalyzeStock(prices);
+
+  if (analysis.error) {
+    results.textContent = analysis.error;
+    return;
+  }
+
+  results.innerHTML = `
+    <h3>${symbol} Analysis</h3>
+    <h2>${analysis.recommendation}</h2>
+    <p>RSI: ${analysis.rsi}</p>
+    <p>EMA 20: ${analysis.ema20}</p>
+    <p>EMA 50: ${analysis.ema50}</p>
+    <p>MACD: ${analysis.macd}</p>
+    <p>MACD Direction: ${analysis.macdSignal}</p>
+    <p>Indicator Score: ${analysis.indicatorScore}</p>
+    <small>${analysis.note}</small>
+  `;
+}
     return;
   }
 
