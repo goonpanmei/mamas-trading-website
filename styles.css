@@ -184,3 +184,14 @@
 #mama-ai-results small {
   color: #aab8ca;
 }
+.ai-analysis {
+  position: relative;
+  z-index: 10;
+}
+
+.ai-analysis input,
+.ai-analysis textarea {
+  position: relative;
+  z-index: 11;
+  pointer-events: auto;
+}
