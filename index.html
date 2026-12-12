@@ -137,4 +137,31 @@ $("quick").addEventListener("click",e=>{let b=e.target.closest("[data-sym]");if(
 $("load").addEventListener("click",()=>loadStock($("search").value||current));$("search").addEventListener("keydown",e=>{if(e.key==="Enter")loadStock($("search").value)});$("search").value=current;
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 loadStock(current);
+  <!-- MAMA'S TRADING AI ANALYSIS -->
+<section class="ai-analysis">
+  <h2>🧠 Mama's AI Stock Analysis</h2>
+  <p>Technical indicator analysis</p>
+
+  <label for="ai-stock-symbol">Stock Symbol</label>
+  <input
+    id="ai-stock-symbol"
+    type="text"
+    placeholder="Example: RELIANCE"
+  >
+
+  <label for="ai-prices">Historical closing prices</label>
+  <textarea
+    id="ai-prices"
+    rows="5"
+    placeholder="Enter at least 50 closing prices, separated by commas"
+  ></textarea>
+
+  <button onclick="runMamaAIAnalysis()">
+    Analyse Stock
+  </button>
+
+  <div id="mama-ai-results">
+    <p>Your analysis will appear here.</p>
+  </div>
+</section>
 </script></body></html>
