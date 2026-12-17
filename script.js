@@ -1,25 +1,50 @@
-const yearElement = document.getElementById('year');
+/* =====================================
+   MAMA'S TRADING - MAIN SCRIPT
+===================================== */
+
+// FOOTER YEAR
+const yearElement = document.getElementById("year");
+
 if (yearElement) {
   yearElement.textContent = new Date().getFullYear();
 }
-const toggle = document.getElementById('menuToggle');
-const nav = document.getElementById('nav');
+
+// MOBILE MENU
+const toggle = document.getElementById("menuToggle");
+const nav = document.getElementById("nav");
 
 if (toggle && nav) {
-  toggle.addEventListener('click', () => nav.classList.toggle('open'));
+  toggle.addEventListener("click", () => {
+    nav.classList.toggle("open");
+  });
 
-  nav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => nav.classList.remove('open'));
+  nav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("open");
+    });
   });
 }
-// MAMA'S TRADING - PERSONAL WATCHLIST
 
-let mamaWatchlist = JSON.parse(
-  localStorage.getItem("mamaWatchlist") || "[]"
-);
+/* =====================================
+   PERSONAL WATCHLIST
+===================================== */
+
+let mamaWatchlist = [];
+
+try {
+  mamaWatchlist = JSON.parse(
+    localStorage.getItem("mamaWatchlist") || "[]"
+  );
+
+  if (!Array.isArray(mamaWatchlist)) {
+    mamaWatchlist = [];
+  }
+} catch (error) {
+  mamaWatchlist = [];
+}
 
 function addToMamaWatchlist(symbol) {
-  symbol = symbol.trim().toUpperCase();
+  symbol = String(symbol || "").trim().toUpperCase();
 
   if (!symbol) return;
 
@@ -30,49 +55,6 @@ function addToMamaWatchlist(symbol) {
 
   if (mamaWatchlist.includes(symbol)) {
     alert("Stock already exists in your watchlist.");
-    /* CONNECT MAMA'S AI ANALYSIS DASHBOARD */
-
-function runMamaAIAnalysis() {
-  const symbol = document
-    .getElementById("ai-stock-symbol")
-    .value.trim().toUpperCase();
-
-  const input = document
-    .getElementById("ai-prices")
-    .value;
-
-  const results = document
-    .getElementById("mama-ai-results");
-
-  if (!symbol) {
-    results.textContent = "Please enter a stock symbol.";
-    return;
-  }
-
-  const prices = input
-    .split(/[,\s]+/)
-    .filter(Boolean)
-    .map(Number);
-
-  const analysis = mamaAnalyzeStock(prices);
-
-  if (analysis.error) {
-    results.textContent = analysis.error;
-    return;
-  }
-
-  results.innerHTML = `
-    <h3>${symbol} Analysis</h3>
-    <h2>${analysis.recommendation}</h2>
-    <p>RSI: ${analysis.rsi}</p>
-    <p>EMA 20: ${analysis.ema20}</p>
-    <p>EMA 50: ${analysis.ema50}</p>
-    <p>MACD: ${analysis.macd}</p>
-    <p>MACD Direction: ${analysis.macdSignal}</p>
-    <p>Indicator Score: ${analysis.indicatorScore}</p>
-    <small>${analysis.note}</small>
-  `;
-}
     return;
   }
 
@@ -108,21 +90,32 @@ function displayMamaWatchlist() {
 
   mamaWatchlist.forEach(symbol => {
     const item = document.createElement("div");
+    const name = document.createElement("span");
+    const button = document.createElement("button");
 
-    item.innerHTML = `
-      <span>${symbol}</span>
-      <button onclick="removeFromMamaWatchlist('${symbol}')">
-        Remove
-      </button>
-    `;
+    name.textContent = symbol;
+    button.textContent = "Remove";
 
+    button.addEventListener("click", () => {
+      removeFromMamaWatchlist(symbol);
+    });
+
+    item.appendChild(name);
+    item.appendChild(button);
     list.appendChild(item);
-    /* MAMA'S TRADING - TECHNICAL ANALYSIS ENGINE */
+  });
+}
 
+/* =====================================
+   TECHNICAL ANALYSIS ENGINE
+===================================== */
+
+// EXPONENTIAL MOVING AVERAGE
 function calculateEMA(prices, period) {
   if (prices.length < period) return null;
 
   const multiplier = 2 / (period + 1);
+
   let ema = prices.slice(0, period)
     .reduce((a, b) => a + b, 0) / period;
 
@@ -133,6 +126,7 @@ function calculateEMA(prices, period) {
   return ema;
 }
 
+// RELATIVE STRENGTH INDEX
 function calculateRSI(prices, period = 14) {
   if (prices.length <= period) return null;
 
@@ -141,6 +135,7 @@ function calculateRSI(prices, period = 14) {
 
   for (let i = 1; i <= period; i++) {
     const change = prices[i] - prices[i - 1];
+
     if (change > 0) gains += change;
     else losses -= change;
   }
@@ -151,38 +146,52 @@ function calculateRSI(prices, period = 14) {
   for (let i = period + 1; i < prices.length; i++) {
     const change = prices[i] - prices[i - 1];
 
-    avgGain = (avgGain * (period - 1) + Math.max(change, 0)) / period;
-    avgLoss = (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
+    avgGain =
+      (avgGain * (period - 1) + Math.max(change, 0)) / period;
+
+    avgLoss =
+      (avgLoss * (period - 1) + Math.max(-change, 0)) / period;
   }
 
-  if (avgLoss === 0) return 100;
+  if (avgLoss === 0) {
+    return avgGain === 0 ? 50 : 100;
+  }
 
   const rs = avgGain / avgLoss;
+
   return 100 - (100 / (1 + rs));
 }
 
+// STOCK ANALYSIS
 function mamaAnalyzeStock(prices) {
-  if (!Array.isArray(prices) ||
-      prices.some(p => !Number.isFinite(p) || p <= 0) ||
-      prices.length < 50) {
-    return { error: "At least 50 valid closing prices are required." };
+  if (
+    !Array.isArray(prices) ||
+    prices.length < 50 ||
+    prices.some(p => !Number.isFinite(p) || p <= 0)
+  ) {
+    return {
+      error: "Please enter at least 50 valid closing prices."
+    };
   }
 
   const rsi = calculateRSI(prices);
   const ema20 = calculateEMA(prices, 20);
   const ema50 = calculateEMA(prices, 50);
 
-  const macdLine = calculateEMA(prices, 12) -
-                   calculateEMA(prices, 26);
+  const macd =
+    calculateEMA(prices, 12) -
+    calculateEMA(prices, 26);
 
-  const signal = macdLine > 0 ? "BULLISH" : "BEARISH";
+  const macdSignal =
+    macd > 0 ? "BULLISH" :
+    macd < 0 ? "BEARISH" : "NEUTRAL";
 
   let score = 0;
 
   if (rsi > 50 && rsi < 70) score++;
   if (rsi < 30) score++;
   if (ema20 > ema50) score++;
-  if (macdLine > 0) score++;
+  if (macd > 0) score++;
 
   let recommendation = "HOLD";
 
@@ -194,14 +203,74 @@ function mamaAnalyzeStock(prices) {
     rsi: rsi.toFixed(2),
     ema20: ema20.toFixed(2),
     ema50: ema50.toFixed(2),
-    macd: macdLine.toFixed(2),
-    macdSignal: signal,
+    macd: macd.toFixed(2),
+    macdSignal,
     indicatorScore: score + "/4",
-    note: "Educational technical indicator analysis, not a price prediction."
+    note: "Educational technical analysis, not a price prediction."
   };
 }
-  });
+
+/* =====================================
+   MAMA'S AI ANALYSIS BUTTON
+===================================== */
+
+function runMamaAIAnalysis() {
+  const symbolElement =
+    document.getElementById("ai-stock-symbol");
+
+  const pricesElement =
+    document.getElementById("ai-prices");
+
+  const results =
+    document.getElementById("mama-ai-results");
+
+  if (!results || !pricesElement || !symbolElement) {
+    alert("AI analysis HTML elements are missing.");
+    return;
+  }
+
+  const symbol = symbolElement.value.trim().toUpperCase();
+
+  if (!symbol) {
+    results.textContent = "Please enter a stock symbol.";
+    return;
+  }
+
+  if (!/^[A-Z0-9.-]{1,20}$/.test(symbol)) {
+    results.textContent = "Please enter a valid stock symbol.";
+    return;
+  }
+
+  const input = pricesElement.value.trim();
+
+  const prices = input
+    .split(/[,\s]+/)
+    .filter(Boolean)
+    .map(Number);
+
+  const analysis = mamaAnalyzeStock(prices);
+
+  if (analysis.error) {
+    results.textContent = analysis.error;
+    return;
+  }
+
+  results.innerHTML = `
+    <h3>${symbol} Analysis</h3>
+    <h2>${analysis.recommendation}</h2>
+    <p>RSI: ${analysis.rsi}</p>
+    <p>EMA 20: ${analysis.ema20}</p>
+    <p>EMA 50: ${analysis.ema50}</p>
+    <p>MACD: ${analysis.macd}</p>
+    <p>MACD Direction: ${analysis.macdSignal}</p>
+    <p>Indicator Score: ${analysis.indicatorScore}</p>
+    <small>${analysis.note}</small>
+  `;
 }
+
+/* =====================================
+   INITIALIZE WEBSITE
+===================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
   displayMamaWatchlist();
