@@ -213,8 +213,9 @@ function mamaAnalyzeStock(prices) {
 /* =====================================
    MAMA'S AI ANALYSIS BUTTON
 ===================================== */
+/* MAMA'S TRADING - AUTOMATIC HISTORICAL DATA */
 
-function runMamaAIAnalysis() {
+async function runMamaAIAnalysis() {
   const symbolElement =
     document.getElementById("ai-stock-symbol");
 
@@ -224,29 +225,80 @@ function runMamaAIAnalysis() {
   const results =
     document.getElementById("mama-ai-results");
 
-  if (!results || !pricesElement || !symbolElement) {
-    alert("AI analysis HTML elements are missing.");
+  if (!symbolElement || !pricesElement || !results) {
+    alert("AI analysis elements are missing.");
     return;
   }
 
   const symbol = symbolElement.value.trim().toUpperCase();
 
-  if (!symbol) {
-    results.textContent = "Please enter a stock symbol.";
+  if (!/^[A-Z0-9&.-]{1,30}$/.test(symbol)) {
+    results.textContent = "Enter a valid NSE stock symbol.";
     return;
   }
 
-  if (!/^[A-Z0-9.-]{1,20}$/.test(symbol)) {
-    results.textContent = "Please enter a valid stock symbol.";
-    return;
+  let prices;
+
+  // Use manually entered prices if provided.
+  if (pricesElement.value.trim()) {
+    prices = pricesElement.value
+      .split(/[,\s]+/)
+      .filter(Boolean)
+      .map(Number);
+
+  } else {
+    // Automatically fetch historical prices.
+    results.textContent =
+      "Fetching historical prices for " + symbol + "...";
+
+    try {
+      const end = new Date();
+      const start = new Date();
+      start.setDate(start.getDate() - 120);
+
+      const formatDate = date =>
+        date.toISOString().slice(0, 10);
+
+      const url =
+        "https://api.tejhq.dev/v1/ohlcv/nse/" +
+        encodeURIComponent(symbol) +
+        "?from=" + formatDate(start) +
+        "&to=" + formatDate(end);
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("API error: " + response.status);
+      }
+
+      const json = await response.json();
+
+      prices = (json.data || [])
+        .filter(row =>
+          Number.isFinite(Number(row.close)) &&
+          Number(row.close) > 0
+        )
+        .sort((a, b) =>
+          a.date.localeCompare(b.date)
+        )
+        .map(row => Number(row.close));
+
+      if (prices.length < 50) {
+        throw new Error(
+          "Not enough historical prices. Found " +
+          prices.length + " valid trading days."
+        );
+      }
+
+      // Show fetched prices in the textarea.
+      pricesElement.value = prices.join(", ");
+
+    } catch (error) {
+      results.textContent =
+        "Could not fetch prices: " + error.message;
+      return;
+    }
   }
-
-  const input = pricesElement.value.trim();
-
-  const prices = input
-    .split(/[,\s]+/)
-    .filter(Boolean)
-    .map(Number);
 
   const analysis = mamaAnalyzeStock(prices);
 
@@ -257,6 +309,7 @@ function runMamaAIAnalysis() {
 
   results.innerHTML = `
     <h3>${symbol} Analysis</h3>
+    <p>Historical prices: ${prices.length}</p>
     <h2>${analysis.recommendation}</h2>
     <p>RSI: ${analysis.rsi}</p>
     <p>EMA 20: ${analysis.ema20}</p>
@@ -267,11 +320,3 @@ function runMamaAIAnalysis() {
     <small>${analysis.note}</small>
   `;
 }
-
-/* =====================================
-   INITIALIZE WEBSITE
-===================================== */
-
-document.addEventListener("DOMContentLoaded", () => {
-  displayMamaWatchlist();
-});
