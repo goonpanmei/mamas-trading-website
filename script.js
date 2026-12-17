@@ -210,9 +210,6 @@ function mamaAnalyzeStock(prices) {
   };
 }
 
-/* =====================================
-   MAMA'S AI ANALYSIS BUTTON
-===================================== */
 /* MAMA'S TRADING - AUTOMATIC HISTORICAL DATA */
 
 async function runMamaAIAnalysis() {
