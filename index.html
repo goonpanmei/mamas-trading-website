@@ -364,17 +364,7 @@ function displayMamaWatchlist() {
 <div class="notice"><b>Important:</b> This is a research prototype, not a trading recommendation. RSI/EMA/MACD are historical indicators, not reliable forecasts. No trained machine-learning model, broker connection or order execution exists yet.</div>
 </main><nav>AI TRADER INDIA · BUILDING OUR OWN APP · PAPER RESEARCH ONLY</nav>
 <script>
-const stocks=[["RELIANCE","Reliance Industries"],["TCS","Tata Consultancy Services"],["INFY","Infosys"],["HDFCBANK","HDFC Bank"],["ICICIBANK","ICICI Bank"],["SBIN","State Bank of India"],["ITC","ITC"],["BHARTIARTL","Bharti Airtel"],["LT","Larsen & Toubro"],["TATAMOTORS","Tata Motors"],["AXISBANK","Axis Bank"],["MARUTI","Maruti Suzuki"],["HINDUNILVR","Hindustan Unilever"],["WIPRO","Wipro"],["TATASTEEL","Tata Steel"]];
-let current="RELIANCE";
-const $=id=>document.getElementById(id);
-function money(x){return Number(x).toLocaleString("en-IN",{maximumFractionDigits:2,minimumFractionDigits:2})}
-function fmtVol(x){return Number(x).toLocaleString("en-IN")}
-function setMessage(msg,kind=""){ $("message").className="notice "+kind; $("message").innerHTML=msg; }
-function ema(vals,period){let k=2/(period+1),out=[]; vals.forEach((v,i)=>out.push(i===0?v:v*k+out[i-1]*(1-k)));return out}
-function rsi(vals,p=14){if(vals.length<=p)return null;let gains=0,losses=0;for(let i=vals.length-p;i<vals.length;i++){let d=vals[i]-vals[i-1];if(d>0)gains+=d;else losses-=d}if(losses===0)return 100;let rs=(gains/p)/(losses/p);return 100-100/(1+rs)}
-function parseRows(payload){let a=Array.isArray(payload)?payload:(payload.data||payload.rows||payload.results||payload.ohlcv||[]);if(!Array.isArray(a)&&a&&typeof a==="object")a=Object.values(a);return a.map(x=>({date:x.date||x.timestamp||x.trading_date,open:Number(x.open??x.Open),high:Number(x.high??x.High),low:Number(x.low??x.Low),close:Number(x.close??x.Close),volume:Number(x.volume??x.Volume??0)})).filter(x=>x.date&&Number.isFinite(x.close)&&x.close>0).sort((a,b)=>new Date(a.date)-new Date(b.date))}
-function drawChart(data){let vals=data.map(x=>x.close),min=Math.min(...vals),max=Math.max(...vals),range=max-min||1;let pts=vals.map((v,i)=>`${(i/(vals.length-1||1))*700},${175-((v-min)/range)*155}`).join(" ");$("chart").innerHTML=`<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#25d69a" stop-opacity=".25"/><stop offset="1" stop-color="#25d69a" stop-opacity="0"/></linearGradient></defs><polyline points="${pts} 700,190 0,190" fill="url(#g)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#25d69a" stroke-width="3" vector-effect="non-scaling-stroke"/>`;}
-async function loadStock(sym){sym=sym.toUpperCase().trim().replace(/\.NS$/,"");if(!stocks.some(s=>s[0]===sym)){setMessage("That symbol isn't in our starter search list yet. Try RELIANCE, TCS, INFY, HDFCBANK or ICICIBANK.","error");return}
+
 current=sym;$("load").disabled=true;$("load").textContent="Loading…";$("mode").textContent="● FETCHING";$("symbol").textContent=sym;$("company").textContent=stocks.find(s=>s[0]===sym)[1];$("feed").textContent="FETCHING";
 const to=new Date(),from=new Date();from.setMonth(from.getMonth()-7);const iso=d=>d.toISOString().slice(0,10);
 const url=`https://api.tejhq.dev/v1/ohlcv/nse/${encodeURIComponent(sym)}?from=${iso(from)}&to=${iso(to)}`;
